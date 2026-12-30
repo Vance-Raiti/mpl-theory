@@ -9,7 +9,7 @@
 \usepackage{enumitem}
 \usepackage{needspace}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={The theory}}
+\hypersetup{pdftitle={MPL Theory}}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}
 \setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=1.6em}
 \renewcommand{\arraystretch}{1.18}
@@ -35,18 +35,18 @@
 \newcommand{\srcb}[1]{{\footnotesize\textsf{\S#1}}}
 \newcommand{\srcd}{{\footnotesize\textsf{DRT}}}
 \newcommand{\srco}{{\footnotesize\textsf{ours}}}
-\newcommand{\prov}[1]{{\footnotesize\textsf{provisional: #1}}}
+\newcommand{\prov}{{\footnotesize\textsf{provisional}}}
 \newcommand{\rl}[1]{\textbf{#1}}
 % \R{label}{name}{source}  starts a rule
 \newcommand{\R}[3]{\needspace{3\baselineskip}\par\vspace{3pt}\rl{#1}\ \textbf{#2.}\ \hfill\mbox{#3}\\*}
-\title{\vspace{-1.4cm}\textbf{The theory}\\[1pt]\large Rules, definitions and properties}
+\title{\vspace{-1.4cm}\textbf{MPL Theory}\\[1pt]\large Rules, definitions and properties of mechanized productive languages}
 \author{}\date{}
 \begin{document}
 \maketitle\vspace{-1.7cm}
 
 Each rule carries its source: a section of Ganesalingam's \textit{The Language of Mathematics}
 (\srcb{3.3.2}), the literature on discourse representation theory (\srcd, after Kamp, van Genabith
-and Reyle), or this document (\srco). \prov{OQn} marks a rule that depends on open question OQ$n$.
+and Reyle), or this document (\srco). {\footnotesize\textsf{provisional}} marks a rule that is expected to change.
 
 \needspace{9\baselineskip}\section{Judgments and notation}
 
@@ -60,6 +60,8 @@ $\pi\approx\pi'$ & $\pi$ and $\pi'$ are the same reading\\
 $\St\vdash s\Downarrow\pi$ & $s$ is accepted, with the reading $\pi$\\
 $\St\xrightarrow{\;s\;}\St'$ & accepting $s$ turns $\St$ into $\St'$\\
 \end{tabularx}
+
+\textbf{Nonstandard terminology}, with the rules that define it: \emph{state} (L1), \emph{command} (M9), \emph{obligation} (M10), \emph{same reading} (P11), \emph{ambiguous} (P12), \emph{block} (U3), \emph{term form}, \emph{name} and \emph{term wording} (S1), \emph{expression}, \emph{kind} and \emph{statement} (F1), \emph{essential form} (F2), \emph{phrasing} (F3), \emph{rendering} (F4). A \emph{reading} of a text is the meaning of a parse that P12 accepts or finds ambiguous.
 
 $\bar a$ is a finite sequence $a_1,\dots,a_n$. $M[\bar a/\bar x]$ is simultaneous substitution. $\slot{0},\slot{1},\dots$ are slots.
 
@@ -226,8 +228,8 @@ $\cat{Q},\cat{Intro},\cat{Dcl},\cat{We},\cat{Say}$ & $t\to t$ & $\cat{Vars}$ & $
 \end{tabular}
 \end{center}
 
-\textbf{Base grammar.} Phrasings separated by $|$ have the same meaning. In meanings, a variable's name gives its category: $x,y,r,u:e$;\ $z:\mathit{var}$;\ $p,q:t$;\
-$n,v:e\to t$;\ $X,U:E$;\ $W:E\to t$;\ $k:\mathit{var}\to t\to t$. $\dom{F}$ is defined in G81. \eg{a} stands also for \eg{an}. Articles, commas, colons and the choice between \eg{that} and nothing before a clause belong to the phrasing. The last comma of a list may be \eg{and} or \eg{, and}.
+\textbf{Base grammar.} Alternatives separated by $|$ have the same meaning. In meanings, a variable's name gives its category: $x,y,r,u:e$;\ $z:\mathit{var}$;\ $p,q:t$;\
+$n,v:e\to t$;\ $X,U:E$;\ $W:E\to t$;\ $k:\mathit{var}\to t\to t$. $\dom{F}$ is defined in G81. \eg{a} stands also for \eg{an}. Articles, commas, colons and the choice between \eg{that} and nothing before a clause are free. The last comma of a list may be \eg{and} or \eg{, and}.
 {\small\setlength{\LTpre}{4pt}\setlength{\LTpost}{2pt}\input{grammar}}
 
 \R{G80}{Implicit introduction}{\srcb{3.5.3}}
@@ -318,7 +320,7 @@ Among admissible parses, $\pi$ is discarded if another has a proper subset of it
 $\pi\approx\pi'$ if $[\![\pi]\!]$ and $[\![\pi']\!]$, with antecedents and casts inserted, are identical up to M7, the order of referents, and the order of conditions in a DRS, provided that the reordering keeps the DRS proper.
 
 \R{P12}{Acceptance}{\srcb{6.3}}
-$\St\vdash s\Downarrow\pi$ if $\pi:\cat{Txt}$ is admissible, survives P10, and $\pi\approx\pi'$ for every $\pi'$ that does so. If there is no such parse, $s$ is ungrammatical; if they are not all the same reading, $s$ is \emph{ambiguous}. Either way it is rejected.
+$\St\vdash s\Downarrow\pi$ if $\pi:\cat{Txt}$ is admissible, survives P10 and U6, and $\pi\approx\pi'$ for every $\pi'$ that does so. If there is no such parse, $s$ is ungrammatical; if they are not all the same reading, $s$ is \emph{ambiguous}. Either way it is rejected.
 
 \needspace{9\baselineskip}\section{Discourse}
 
@@ -330,10 +332,23 @@ $O'$ is $O$ with the obligations of $[\![\pi]\!]$ in $K'$ (M10).
 A sentence without a central condition, outside a system (S9), adds the obligation $\hyp\triangleright[\![\pi]\!]$, where $\hyp$ is the conditions that command $\bullet$. $\cat{Intro}$ adds none.
 
 \R{U3}{Blocks}{\srcb{2.5.1, 3.5.2}}
-A text is a sequence of blocks, and a block a sequence of sentences. Block structure is given by the source, not by $G$, and no definition can change it.
+A \emph{block} is a part of a text that is typeset separately, with a heading that shows its kind. A text is a sequence of sentences and blocks, and so is the content of a block. The kinds are:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{result}: theorem, proposition, lemma or corollary;
+\item \emph{claim}: a result inside another block, other than a claim;
+\item \emph{proof}: directly follows the result or claim that it proves;
+\item \emph{definition}: one or more definitions (U6);
+\item \emph{remark} and \emph{example}, which have no rules of their own;
+\item \emph{system} and \emph{model} (S9). A system may contain blocks of any kind.
+\end{enumerate}
+There is no other nesting. Block structure is given by the source, not by $G$, and no definition can change it.
 
 \R{U4}{Scope}{\srcb{3.5.2, 3.5.3}, \srco}
-When a block ends, $\bullet$ returns to where it was when the block began. So the variables and assumptions of a block are inaccessible after it, and its other effects on $\St$ remain.
+When a block ends, $\bullet$ returns to where it was when the block began. So the variables and assumptions of a block are inaccessible after it, and its other effects on $\St$ remain. There are two exceptions.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Claims.} A claim begins at the $\bullet$ of the block around it, so it may use that block's variables and assumptions.
+\item \emph{Proofs.} A proof begins where $\bullet$ was at the end of its result or claim, so it may use the variables and assumptions introduced there. What the result asserts is not accessible, and is not a hypothesis \srco. When the proof ends, $K$ is again what it was before the proof.
+\end{enumerate}
 
 \R{U5}{Antecedents}{\srcb{3.3.2, 8.1}, \srco}
 A candidate parse resolves each marked referent $\mk u$ or $\mk u{:}\delta$ in one of two ways:
@@ -343,10 +358,40 @@ A candidate parse resolves each marked referent $\mk u$ or $\mk u{:}\delta$ in o
 \end{enumerate}
 If two choices are admissible and are not the same reading, the sentence is ambiguous (P12).
 
+\R{U6}{Definition blocks}{\srcb{2.5.1, 3.5.2}}
+The rules for $\cat S_{\mathsf{def}}$ whose main verb is a form of \eg{to be} (G62, G67--G72) apply only in a definition block. Elsewhere, a definition needs another verb, as in \eg{we say that} or \eg{we write}. If a sentence in a definition block has an admissible parse by G58, its other parses are discarded.
+
+\R{U7}{Proof of a result}{\srco}
+Let the assertion of a result or claim have the obligation $\Gamma\triangleright D$ (U2), and let its proof add the conditions $\Delta$ to the DRS that contains $\bullet$ when the proof begins. The proof changes the obligation to $\Gamma,\Delta\triangleright D$. An assumption made in the proof is in $\Delta$ only as the left side of a $\Rightarrow$.
+
+\R{U8}{Citing results}{\srcb{3.5.2}}
+A result may have a number, a name $w$, or both. When its block ends, $G$ gains $\cat{ResultName}\to w\ \{\hat D\}$, for the DRS $\hat D$ of the result, and likewise for the kind and number, as in \eg{Theorem 4.10}. $\cat{S}\to$ by $\cat{ResultName}_0$, $\cat S_1$ $\{\slot{1}\}$, with $\slot{0}$ as the reason given for $\slot{1}$.
+
 \needspace{9\baselineskip}\section{State changes}\label{changes}
 
 \R{S1}{Definiendum}{\srcb{3.4.2}, \srco}
 $\new C$ matches a \emph{pattern}: a sequence of tokens and variables that contains a token or at least two variables, in which each variable occurs once and is accessible. The source marks it as the definiendum. A pattern may declare a variable to be \emph{bound} in others.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Notation.} If the pattern is a formula, of category $\cat{Term}$ or $\cat{Fo}$, the definition gives all of it.
+\item \emph{Words.} Otherwise the pattern is an instance of a \emph{term form}. The definition picks the form and gives only a \emph{name} $\nu$, a sequence of words. The other words, including verbs and prepositions, belong to the form. No definition can add a form.
+\end{enumerate}
+The term forms, where $\bar x$ is a list or a family:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+$C$ & \textbf{Form} & \textbf{Example of a name}\\
+\midrule
+$\cat{VP}$ & satisfies the $\nu$ condition \alt satisfies the $\nu$ condition for $\bar x$ & positivity\\
+$\cat{VP}$ & satisfies the $\nu$ constraints & universe\\
+$\cat{VP}$ & occurs $\nu$ in $x$ & strictly positively\\
+$\cat{AP}$ & $\nu$ & consistent\\
+$\cat N$ & $\nu$ \alt $\nu$ of $\bar x$ \alt $\nu$ on $\bar x$ & predicate; subterm; relation\\
+$\cat N$ & $\nu$ of $x$ in $y$ & positive occurrence\\
+$\cat{Term}$ & $\nu$ \alt the $\nu$ $w$, for a notation $w$ & falsehood; product\\
+\bottomrule
+\end{tabular}
+\end{center}
+A \emph{term wording} is a notation, or a term form with a name. It is a symbol, whose linguistic function is given by $C$ and S3 alone. \eg{The $\nu$ $w$} is a second term wording of the symbol whose notation is $w$.
 
 \R{S2}{Effect of a definition}{\srcb{3.4, 6.1, 6.2}}
 Let $s$ be accepted with the reading $\pi$, in which $\new C$ matches the pattern $w$ with the variables $\bar x$. Then:
@@ -358,7 +403,7 @@ Let $s$ be accepted with the reading $\pi$, in which $\new C$ matches the patter
 \item Every referent accessible in the block that the definiens uses must be in $\bar x$ or be the subject.
 \item For $f(\bar x)\dfe a$, $O$ gains $\pres(f)$'s demand for one value (M9) as an obligation wherever $f$ is used.
 \end{enumerate}
-If $s$ has several definienda, each gets its own symbol, except that a phrasing given in apposition, \eg{$w$ ($w'$)}, adds a second rule for the same symbol.
+If $s$ has several definienda, each gets its own symbol, except that each further term wording, given in apposition as in \eg{$w$ ($w'$)}, adds another rule for the same symbol.
 
 \R{S3}{Rules for the defined expression}{\srcb{3.4.2, 4.2.3}, \srco}
 \begin{center}\small
@@ -376,7 +421,7 @@ A plural definition (G71), such as \eg{the free variables $\mathrm{FV}(t)$ are t
 \[\cat{NP}_{\mathsf{pl}}\to w\ \ \{\lambda W.\,[X\mid[x\mid h(x,\bar a)]\Rightarrow[\,\mid x\in X];\ [x\mid x\in X]\Rightarrow[\,\mid h(x,\bar a)]\,]\sqcup W(X)\}.\]
 
 \R{S4}{Definition by clauses}{\srco}
-A definition may consist of clauses $j=1,\dots,m$, each an $\cat S_{\mathsf{def}}$ that opens with its own $\cat{Intro}$. One group of clauses may define several \emph{mutually inductive} predicates, or several \emph{mutually recursive} functions, and the definiens of each may use them all.
+A definition may consist of clauses $j=1,\dots,m$, each an $\cat S_{\mathsf{def}}$ that opens with its own $\cat{Intro}$. One group of clauses may define several \emph{mutually inductive} predicates, or several \emph{mutually recursive} functions, and the definiens of each may use them all. A group is in one definition block.
 \begin{enumerate}[label=(\alph*)]
 \item \emph{Predicates.} If clause $j$ is $\Delta_j\Rightarrow(P(\bar a_j)\dfi D_j)$, the predicates of the group are the least that satisfy every $\Delta_j\sqcup D_j\Rightarrow P(\bar a_j)$. No $P$ of the group may occur in $D_j$ inside $\neg$, $\Leftrightarrow$, or the left side of $\Rightarrow$.
 \item \emph{Functions.} If clause $j$ is $\Delta_j\Rightarrow(f(\bar a_j)\dfe a_j')$, then $\pres(f)(\bar x)$ is that some clause has $\bar x=\bar a_j$ and $\Delta_j$. Obligations: clauses that both apply agree; and each use of $f$ in $a_j'$ is on arguments smaller than $\bar a_j$, in a well-founded order that the source gives.
@@ -405,9 +450,39 @@ These add a convention to $\mathcal V$. Types are those of the descriptions $\ba
 
 \R{S9}{Primitives and systems}{\srcb{5.4.2, 7.4.1}}
 In a \emph{system} block, a noun may be introduced without a definiens. It is a primitive predicate, and adds a fundamental type $T$ with $\asg=\{T\}$. Functions and predicates may be introduced likewise, with the types of their arguments and values. Assertions in a system are axioms, and add no obligation.
+A \emph{model} block belongs to one system. It defines each primitive of the system from other objects, repeats the system's definitions, variables and assumptions with the same readings, and proves its axioms. It changes nothing in $\St$.
 
-\R{S10}{Union of states}{\srco, \prov{OQ20}}
+\R{S10}{Union of states}{\srco}
 Symbols and types are identified by the definition that created them, not by name. $\St_1\cup\St_2$ is the componentwise union, with $K=[\,\mid\bullet]$ in place of both contexts, and is defined if it is well formed (L4). Two definitions that give one expression two meanings are allowed. A sentence that uses the expression is judged by P12.
+
+\needspace{9\baselineskip}\section{Phrasing}\label{phrasing}
+
+\R{F1}{Expression and statement}{\srcb{5.4.1}, \srco}
+An \emph{expression} $(k,\bar a,j)$ consists of a kind $k$, parts $\bar a$, and the number $j$ of a phrasing of $k$ (F3). Each part is an expression, a variable, or a term wording that is being introduced (S1). No part leaves an antecedent (U5) or a cast (P6) unresolved: a part is the thing referred to, and each cast is written out. So an expression has exactly one meaning, and only its rendering can be ambiguous. The number may be omitted: $(k,\bar a)$ is equivalent to $(k,\bar a,0)$.
+A kind has a category; a category for each part; and a meaning $M_k$ over the parts, as in G0.
+A \emph{statement} is an expression of category $\cat{Txt}$. Its kind also has an effect: that of an introduction (U1), an assertion (U2), or one of S2 and S4--S9.
+
+\R{F2}{Essential form}{after \srcb{5.4.1}, \srco}
+The \emph{essential form} of an expression is
+\[\mathrm{ess}((k,\bar a,j))=(k,\widehat{\mathrm{ess}}(\bar a)),\qquad \widehat{\mathrm{ess}}(a_1,\dots,a_n)=(\mathrm{ess}(a_1),\dots,\mathrm{ess}(a_n)),\]
+where $\mathrm{ess}(a)=a$ if $a$ is a variable or an introduced term wording. So expressions have the same essential form if they differ only in phrasing numbers, at any depth. By F1, the essential form is itself an expression, with the default phrasing at every depth. It determines the expression's meaning and, for a statement, its effect.
+
+\R{F3}{Phrasing}{\srcb{5.4.4}, \srco}
+A \emph{phrasing} converts expressions of one kind to mathematical language. It is a sequence of tokens and slots, for a statement one or more sentences long, whose slots are the parts of the kind, each occurring at least once. Each kind has a finite, non-empty list of phrasings, numbered from 0. Number 0 is the default.
+E.g.\ \eg{let $A$ be a set; $A$ is a set of matrices if all of its elements are matrices} and \eg{a set of matrices is a set whose elements are matrices} are two phrasings of one essential form.
+A definition adds a kind for each symbol that it defines. The phrasings of that kind are the symbol's term wordings, in the order given. No definition can change the phrasings of an existing kind.
+
+\R{F4}{Rendering}{\srco}
+The \emph{rendering} of an expression is its phrasing with each slot replaced by the rendering of that part. A variable is its own rendering. The rendering $s$ of a statement is correct in $\St$ if $\St\vdash s\Downarrow\pi$, where $[\![\pi]\!]$ is the same reading as the statement's meaning. An incorrect rendering is rejected. So a phrasing is trusted for its style, but not for its meaning.
+A text consists of the renderings of its statements, in order within each block, and the headings of its blocks, and of nothing else. The order in which blocks are shown is given separately, and may differ from the order in which they are accepted.
+
+\R{F5}{Combination}{\srco, \prov}
+Successive renderings are combined, in this order, wherever the result is correct for the statements together:
+\begin{enumerate}[label=(\alph*)]
+\item \eg{$a$ is a $N$. $a$ is $\mathit{AP}$.} becomes \eg{$a$ is a $\mathit{AP}$ $N$};
+\item \eg{$a$ $\mathit{VP}$. $a$ $\mathit{VP}'$.} becomes \eg{$a$ $\mathit{VP}$ and $\mathit{VP}'$};
+\item in the second of two sentences with the same subject, the subject becomes \eg{it} or \eg{they}.
+\end{enumerate}
 
 \needspace{9\baselineskip}\section{Properties}
 
