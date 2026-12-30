@@ -1,0 +1,434 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{mathpazo}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The theory}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=1.6em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\cat}[1]{\mathsf{#1}}
+\newcommand{\ty}[1]{\textsc{#1}}
+\newcommand{\eg}[1]{`#1'}
+\newcommand{\dfi}{\mathrel{\overset{\mathrm{df}}{\Leftrightarrow}}}
+\newcommand{\dfe}{\mathrel{\overset{\mathrm{df}}{=}}}
+\newcommand{\mk}[1]{\underline{#1}}
+\newcommand{\slot}[1]{\mathbf{#1}}
+\newcommand{\col}[1]{\langle #1\rangle}
+\newcommand{\dom}[1]{\mathrm{dom}(#1)}
+\newcommand{\new}{\text{new-}}
+\newcommand{\alt}{\ {\footnotesize$|$}\ }
+\newcommand{\pres}{\mathrm{Pres}}
+\newcommand{\hyp}{\mathrm{Hyp}}
+\newcommand{\req}{\mathrm{req}}
+\newcommand{\asg}{\mathrm{asg}}
+\newcommand{\cast}{\rightsquigarrow}
+\newcommand{\St}{\Sigma}
+% source tags
+\newcommand{\srcb}[1]{{\footnotesize\textsf{\S#1}}}
+\newcommand{\srcd}{{\footnotesize\textsf{DRT}}}
+\newcommand{\srco}{{\footnotesize\textsf{ours}}}
+\newcommand{\prov}[1]{{\footnotesize\textsf{provisional: #1}}}
+\newcommand{\rl}[1]{\textbf{#1}}
+% \R{label}{name}{source}  starts a rule
+\newcommand{\R}[3]{\needspace{3\baselineskip}\par\vspace{3pt}\rl{#1}\ \textbf{#2.}\ \hfill\mbox{#3}\\*}
+\title{\vspace{-1.4cm}\textbf{The theory}\\[1pt]\large Rules, definitions and properties}
+\author{}\date{}
+\begin{document}
+\maketitle\vspace{-1.7cm}
+
+Each rule carries its source: a section of Ganesalingam's \textit{The Language of Mathematics}
+(\srcb{3.3.2}), the literature on discourse representation theory (\srcd, after Kamp, van Genabith
+and Reyle), or this document (\srco). \prov{OQn} marks a rule that depends on open question OQ$n$.
+
+\needspace{9\baselineskip}\section{Judgments and notation}
+
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}L@{}}
+$\St\vdash s\Rightarrow\pi:C$ & in state $\St$, the token sequence $s$ has the candidate parse $\pi$, of category $C$\\
+$[\![\pi]\!]$ & the meaning of $\pi$\\
+$o:T$ & the occurrence $o$ is assigned the type $T$\\
+$\req(o)$ & the type that $o$ requires\\
+$\St\vdash\pi\ \mathrm{ok}$ & $\pi$ is admissible\\
+$\pi\approx\pi'$ & $\pi$ and $\pi'$ are the same reading\\
+$\St\vdash s\Downarrow\pi$ & $s$ is accepted, with the reading $\pi$\\
+$\St\xrightarrow{\;s\;}\St'$ & accepting $s$ turns $\St$ into $\St'$\\
+\end{tabularx}
+
+$\bar a$ is a finite sequence $a_1,\dots,a_n$. $M[\bar a/\bar x]$ is simultaneous substitution. $\slot{0},\slot{1},\dots$ are slots.
+
+\needspace{9\baselineskip}\section{Language state}
+
+\R{L1}{State}{\srcb{1.2.2, 3.4}, \srco}
+$\St=(G,\,H,\,\mathcal T,\,\mathcal I,\,\mathcal C,\,\mathcal V,\,K,\,O)$, where
+\begin{itemize}
+\item $G$ is a finite set of grammar rules (G-rules, \S\ref{grammar});
+\item $H$ is the signature, a finite set of symbols (L2);
+\item $\mathcal T$ is a set of types, each with a kind and a parent (T1);
+\item $\mathcal I$ is a finite set of inference rules (T5), and $\mathcal C$ a finite set of coercions (T7);
+\item $\mathcal V$ is a finite set of conventions (P8);
+\item $K$ is the context, a DRS with one insertion point $\bullet$ (U1);
+\item $O$ is a finite set of obligations (M10).
+\end{itemize}
+
+\R{L2}{Symbol}{\srcb{3.3.3, 3.3.5, 6.1, 6.2}}
+A symbol $h\in H$ is a predicate or a function, with: a category $\kappa_i$ for each argument; a required type for each
+argument, except the first argument of a noun's predicate, which has none; a set $\asg(h)$ of assigned types, empty
+unless $h$ is a noun's predicate or a function; and a defining DRS (M8), or the mark \emph{primitive} (S9).
+
+\R{L3}{Initial state}{\srcb{3.4}}
+$G$ is the base grammar (\S\ref{grammar}); $\mathcal V$ is the base conventions (P9); $\mathcal T=\{\ty{Object}\}$; $K=[\,\mid\bullet]$; the rest is empty.
+
+\R{L4}{Well-formed state}{\srco}
+Every category, type and symbol mentioned in $\St$ belongs to $\St$. Every $G$-rule satisfies G0. $G$ has no cycle of rules
+whose right side is a single category, and no rule with an empty right side. $K$ is proper (M4).
+
+\needspace{9\baselineskip}\section{Meaning}\label{meaning}
+
+\R{M1}{DRSs}{\srcb{3.3.2, 3.3.3, 3.3.6}, \srcd\ ($\lor$), \srco\ (families, binding)}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\qquad}l@{}}
+D&::=&[\,\bar r\mid\gamma_1;\dots;\gamma_m\,] & \text{referents $\bar r$, singular, plural or family; and conditions}\\
+a&::=&x\mid f(\bar b)\mid F_a & \text{entities: singular referent, function, member of a family}\\
+A&::=&X\mid c\oplus c'\mid\col F & \text{collections; $c,c'$ are entities or collections}\\
+F&::=&\mathbf f\mid (i\mapsto a)_{a'}^{a''} & \text{families: family referent; entities $a$ indexed by $i$ from $a'$ to $a''$}\\
+b&::=&a\mid A\mid F\mid\lambda x.\,a\mid\lambda x.\,D & \text{arguments}\\
+\gamma&::=&P(\bar b)\mid a=a'\mid A=A'\mid a\in A & \text{atomic conditions}\\
+&\mid&\neg D\mid D\Rightarrow D'\mid D\lor D'\mid D\Leftrightarrow D' & \text{complex conditions}\\
+&\mid&D\dfi D'\mid f(\bar b)\dfe a & \text{central conditions}
+\end{array}
+\]
+A variable of the text is a \emph{named} singular or family referent. In $D\dfi D'$, $D$ is a single atomic condition $P(\bar b)$.
+A \emph{marked} referent $\mk u$, or $\mk u{:}\delta$ with a description $\delta:e\to t$, is allowed only until resolved (U5).
+
+\R{M2}{Merge}{\srcb{3.3.2}}
+$[\bar r\mid\bar\gamma]\sqcup[\bar r'\mid\bar\gamma']=[\bar r\,\bar r'\mid\bar\gamma;\bar\gamma']$, after renaming unnamed
+referents apart. Named referents are never renamed.
+
+\R{M3}{Accessibility}{\srcb{3.3.2}, \srcd\ ($\lor$), \srco\ ($\Leftrightarrow$, $\dfi$, binding)}
+The smallest reflexive, transitive relation such that $D$ is accessible from $D'$ if $D'$ is a part of a condition of $D$, or if
+$D\Rightarrow D'$ is a condition. So neither side of $\lor$, $\Leftrightarrow$ or $\dfi$ is accessible from the other.
+A referent is accessible from $D$ if a DRS accessible from $D$ introduces it, or if $D$ is in the body of a
+$\lambda x$ or $i\mapsto$ that binds it.
+
+\R{M4}{Proper DRS}{\srcd, \srcb{3.5.3}}
+A DRS is proper if every referent used in it is accessible where it is used, and no named referent is introduced where the same
+named referent is accessible.
+
+\R{M5}{Truth}{\srcd, \srco\ ($\Leftrightarrow$, central conditions)}
+Let $\mathcal M$ interpret each symbol of $H$, functions as total functions. For partial assignments, $g\subseteq_D h$
+says that $h$ extends $g$ to exactly the referents of $D$.
+\[
+\begin{array}{@{}l@{\ \text{ iff }\ }l@{}}
+\langle g,h\rangle\models D & g\subseteq_D h\text{ and }h\models\gamma\text{ for every condition }\gamma\text{ of }D\\
+g\models\neg D & \text{no }h\text{ has }\langle g,h\rangle\models D\\
+g\models D\lor D' & \text{some }h\text{ has }\langle g,h\rangle\models D\text{ or }\langle g,h\rangle\models D'\\
+g\models D\Rightarrow D' & \text{every }h\text{ with }\langle g,h\rangle\models D\text{ has a }k\text{ with }\langle h,k\rangle\models D'\\
+g\models D\Leftrightarrow D' & \text{some }h\text{ has }\langle g,h\rangle\models D,\text{ exactly if some }h\text{ has }\langle g,h\rangle\models D'
+\end{array}
+\]
+Atomic conditions are interpreted by $\mathcal M$ and $g$; $\dfi$ and $\dfe$ as $\Leftrightarrow$ and $=$, except in definitions by clauses, which S4 interprets. A proper DRS $D$ is true in
+$\mathcal M$ if some $h$ has $\langle\varnothing,h\rangle\models D$. A sentence whose presupposition (M9) fails is \emph{infelicitous}: it can be neither asserted nor denied. Truth is claimed only for a DRS whose presuppositions are proved.
+
+\R{M6}{Categories and terms}{\srcb{3.3.7}, \srco\ ($F$)}
+Categories: $\kappa::=t\mid e\mid E\mid F\mid\mathit{var}\mid\kappa\to\kappa'$, for DRSs, entities, collections, families and named referents.
+$\mathit{var}\le e$, and $\kappa_1\to\kappa_2\le\kappa_1'\to\kappa_2'$ if $\kappa_1'\le\kappa_1$ and $\kappa_2\le\kappa_2'$.
+Terms: the simply typed $\lambda$-terms over these categories whose constants are the constructions of M1 and $\sqcup$, and in which a term of category
+$\kappa$ may be used wherever $\kappa'\ge\kappa$ is expected. A $\lambda$-bound variable may be introduced as a referent only if its category is $\mathit{var}$.
+
+\R{M7}{Reduction and lifting}{\srcb{3.3.6, 3.3.7}}
+Meanings are identified up to $\beta$-reduction, M2, and renaming of bound variables and unnamed referents. For $P:e\to t$ and $A:E$,
+\[P^*(A)=[\,\mid[x\mid x\in A]\Rightarrow P(x)\,].\]
+
+\R{M8}{Defining DRS}{\srcb{3.3.5}}
+The defining DRS of a symbol $h$ contains exactly one central condition of $h$, $h(\bar x)\dfi D$ or $h(\bar x)\dfe a$, or the clauses of S4. The \emph{arguments} $\bar x$ are distinct referents, or collections $\col F$ of families.
+The central condition is not within $\neg$, $\lor$ or $\Leftrightarrow$.
+
+\R{M9}{Command and presupposition}{\srcb{3.3.5}, \srco\ ($\lor$, $\Leftrightarrow$)}
+\emph{Command} is the smallest relation on conditions such that
+\begin{enumerate}[label=(\alph*)]
+\item in $[\bar r\mid\gamma_1;\dots;\gamma_m]$, $\gamma_i$ commands $\gamma_j$ for $i<j$;
+\item in $D\Rightarrow D'$, each condition of $D$ commands each condition of $D'$;
+\item if $\gamma$ commands $\gamma'$, it commands every condition within $\gamma'$.
+\end{enumerate}
+No condition commands across $\lor$ or $\Leftrightarrow$. If $\gamma_1,\dots,\gamma_k$ are the conditions that command the central condition of $h(\bar x)$,
+and $\bar y$ the referents that they or the central condition use, other than those in $\bar x$, then
+\[\pres(h)(\bar x)=[\,\bar y\mid\gamma_1;\dots;\gamma_k\,].\]
+For a function, $\pres(h)$ also requires that all such $\bar y$ give one value of $a$ \srco. Presuppositions never assign types.
+
+\R{M10}{Hypotheses and obligations}{\srco}
+$\hyp(\gamma)$ is the sequence of conditions that command $\gamma$; and also $\neg D$, if $\gamma$ is in the right side of $D\lor D'$.
+An obligation is a pair $\Gamma\triangleright D$. It holds if $[\bar r\mid\Gamma]\Rightarrow D$ is true, where $\bar r$ are the referents accessible
+at $\gamma$. A DRS $D_0$ has the obligation $\hyp(\gamma)\triangleright\pres(h)(\bar b)$ for each occurrence of $h(\bar b)$ in an atomic
+condition $\gamma$ of $D_0$, other than the central condition of $h$ itself.
+
+\needspace{9\baselineskip}\section{Types}
+
+\R{T1}{Types}{\srcb{5.4.2--5.4.4}}
+A type has a kind and, except \ty{Object}, a parent.\\[2pt]
+\begin{tabularx}{\linewidth}{@{}p{0.13\linewidth}p{0.13\linewidth}L@{}}
+\toprule
+\textbf{Kind} & \textbf{Parent} & \textbf{Created by}\\
+\midrule
+fundamental & \ty{Object} & S5 (structures), S9 (primitives)\\
+relational & \ty{Object} & a definition \eg{$x$ is a $N$ of $y$}, where $y$ has a fundamental type and $x$ has none\\
+inferential & its base type & S6; a definition \eg{an $N$ is a $N_1$ whose \dots\ are $N_2$} is an instance\\
+\bottomrule
+\end{tabularx}
+
+\R{T2}{Freshness}{\srcb{5.4.2}}
+Each creation of a type creates a new one, distinct from every other, whatever its name or components.
+
+\R{T3}{Subtyping}{\srcb{5.4.7}}
+$\le$ is the reflexive, transitive closure of \eg{has the parent}.
+
+\R{T4}{Closure of relational types}{\srcb{5.4.3}}
+If \ty{$N$ of a $T_0$} is relational and $T_1$ is a structure type with first component $T_0$, then \ty{$N$ of a $T_1$} is a relational type, distinct from it.
+
+\R{T5}{Inference rules}{\srcb{5.4.5}}
+\[
+\frac{b_1:T_1\ \cdots\ b_n:T_n\qquad P(b_1,\dots,x,\dots,b_n)}{x:T'}\qquad\qquad
+\frac{b_1:T_1\ \cdots\ b_n:T_n}{f(b_1,\dots,b_n):T'}
+\]
+The $T_i$ and $T'$ may contain type parameters. Every parameter of $T'$ must occur in some $T_i$.
+
+\R{T6}{Parametric types}{\srcb{5.4.6}}
+A statement about an arbitrary description $\cat N$ introduces a family of types, and of inference rules, with one member for each type that a noun phrase of $\cat N$ can
+assign. A member behaves as if introduced alone.
+
+\R{T7}{Coercion}{\srcb{5.4.8}}
+A coercion $c:T\cast T'$ has a function $c(\cdot)$ of category $e\to e$. A structure type with first component $T_0$ has a coercion to $T_0$.
+A \emph{cast} of an occurrence $o$ is a finite chain $c_1,\dots,c_n$ of coercions $c_i:T_i\cast T_i'$, with $T_i'\le T_{i+1}$, in which none is repeated. It goes from $T_1$ to $T_n'$. If $T\cast T_0$ by first component,
+each inferential type based on $T_0$ has a counterpart based on $T$, with the same inference rules.
+
+\needspace{9\baselineskip}\section{Grammar}\label{grammar}
+
+\R{G0}{Grammar rule}{\srcb{3.1, 3.2, 3.3.7}}
+$C\to\alpha_1\cdots\alpha_n\ \{M\}$, where $C$ is a syntactic category, each $\alpha_j$ is a token or a slot $C_i$, each slot index occurs once, and $M$ is a
+$\lambda$-DRT term over the slots. If $\kappa(C_i)$ is the category of slot $i$, then $M$ has the category $\kappa(C)$. A text's word may have several rules; there is no separate lexicon.
+Slots are filled without renaming named referents, so $\lambda\slot{0}.\,\slot{1}$ binds the variable in slot 0 throughout slot 1.
+\begin{center}\small
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+$\cat{Txt},\cat{S},\cat{S}_{\mathsf{def}},\cat{Fo}$ & $t$ & $\cat{NP}$ & $(e\to t)\to t$\\
+$\cat{Term}$;\ $\cat{Var}$;\ $\cat{Fam}$ & $e$;\ $\mathit{var}$;\ $F$ & $\cat{NP}_{\mathsf{pl}}$ & $(E\to t)\to t$\\
+$\cat N,\cat N_{\mathsf{pl}},\cat{AP},\cat{PP},\cat{VP},\cat{VP}_{\mathsf{inf}}$ & $e\to t$ & $\cat{Det}$ & $(e\to t)\to(e\to t)\to t$\\
+$\cat{Def},\cat{Def}_{\mathsf{AP}}$ (predicates being defined) & $e\to t$ & & \\
+$\cat{AP}_{\mathsf{coll}},\cat{VP}_{\mathsf{pl}}$ & $E\to t$ & $\cat{NV}$ (noun with variable) & $(\mathit{var}\to t\to t)\to t$\\
+$\cat{Q},\cat{Intro},\cat{Dcl},\cat{We},\cat{Say}$ & $t\to t$ & $\cat{Vars}$ & $(\mathit{var}\to t\to t)\to t\to t$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Base grammar.} Phrasings separated by $|$ have the same meaning. In meanings, a variable's name gives its category: $x,y,r,u:e$;\ $z:\mathit{var}$;\ $p,q:t$;\
+$n,v:e\to t$;\ $X,U:E$;\ $W:E\to t$;\ $k:\mathit{var}\to t\to t$. $\dom{F}$ is defined in G81. \eg{a} stands also for \eg{an}. Articles, commas, colons and the choice between \eg{that} and nothing before a clause belong to the phrasing. The last comma of a list may be \eg{and} or \eg{, and}.
+{\small\setlength{\LTpre}{4pt}\setlength{\LTpost}{2pt}\input{grammar}}
+
+\R{G80}{Implicit introduction}{\srcb{3.5.3}}
+For variables $\bar z$ that occur in slot 0: $\cat{Intro}\to$ if $\cat S_0$ $\{\lambda q.\,[\,\mid([\bar z\mid\,]\sqcup\slot{0})\Rightarrow q\,]\}$; and $\cat S\to$ if $\cat S_0$, then $\cat S_1$ $\{[\,\mid([\bar z\mid\,]\sqcup\slot{0})\Rightarrow\slot{1}]\}$.
+Each choice of $\bar z$ gives a candidate. M4 leaves only the one that introduces exactly the unbound variables.
+
+\R{G81}{Families}{\srco}
+$\cat{Fam}\to\cat{Term}_0\ \sigma\ \dots\ \sigma\ \cat{Term}_1\ \{(i\mapsto a)_{a'}^{a''}\}$, for a separator $\sigma$ (a comma, or a token that a definition declares), if replacing $i$ in $a$ by $a'$ and by $a''$ gives $\slot{0}$ and $\slot{1}$, and $a'\ne a''$.
+$\cat{Term}\to\mathbf f_{\cat{Term}_0}$ $\{\mathbf f_{\slot{0}}\}$ for a family variable $\mathbf f$.
+If $F=(i\mapsto\mathbf f_i)_{a'}^{a''}$, then $\dom F=[\,\mathbf f\ a''\mid\mathit{number}(a'')\,]$, omitting $a''$ if it is not a variable or is accessible. $\dom F$ is defined for no other family.
+
+\R{G82}{Formulae that introduce a variable}{\srcb{8.2}, \srco}
+$\cat{NV}\to\cat{Fo}_0\ \{\lambda k.\,k(z)(\slot{0})\}$, if the first token of slot 0 is the variable $z$. E.g.\ \eg{for every $j\in\{1,\dots,k\}$}.
+$\cat{NV}\to\cat N_0\ \cat{Fo}_1\ \{\lambda k.\,k(z)(\slot{0}(z)\sqcup\slot{1})\}$, if the first token of slot 1 is the variable $z$. E.g.\ \eg{closed term $p:\bot$}.
+
+\R{G83}{Joint conditions}{\srco}
+$\cat S\to$ all of the following hold: $\cat S_0\cdots\cat S_n$ $\{\slot{0}\sqcup\cdots\sqcup\slot{n}\}$; $\cat S\to$ one of the following holds: $\cat S_0\cdots\cat S_n$ $\{[\,\mid\slot{0}\lor\cdots\lor\slot{n}]\}$.
+
+\R{G84}{Word forms}{\srco}
+A rule for a word is accompanied by a rule for each of its forms: singular and plural nouns; the third-person, plural and base forms of verbs. Forms are
+regular unless the definition gives them.
+
+\R{G85}{Introduction by notation}{\srco}
+An occurrence of a notation, in an atomic condition $\gamma$ of a DRS $D$, may introduce the variables $\bar z$ that fill some of its slots. Then $D$ introduces $\bar z$, and each is assigned the type that its slot requires, as by a condition just before $\gamma$. E.g.\ $A$ in \eg{an assumption $em:\forall A{:}\mathit{Set},\,A+(A\to\bot)$}.
+Each choice of $\bar z$ gives a candidate, as in G80. The source names the variables that it introduces in this way. Any other unbound name in it is an error.
+
+\needspace{9\baselineskip}\section{Typed parsing}
+
+\R{P1}{Candidates}{\srcb{6.3}}
+$\St\vdash s\Rightarrow\pi:C$ if $\pi$ is a derivation of $s$ from $C$ by the rules of $G$, ignoring types, with a choice of antecedents (U5) and of casts (P6). $[\![\pi]\!]$ is found by
+filling slots and reducing, and is evaluated in $K$, with $\bullet$ replaced by it.
+
+\R{P2}{Occurrences}{\srcb{6.1}}
+Types are assigned to occurrences of entities, collections and families in atomic conditions, not to referents. A condition assigns types to an expression $b$ by assigning
+them to every occurrence of $b$ that it commands, and to no other. The \emph{final types} of $b$ in $D$ are those of an occurrence in a condition added at the end of $D$.
+
+\R{P3}{Assignment}{\srcb{6.1.1}, \srco\ (g, h)}
+$o:T$ is the smallest relation closed under:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{All.} $o:\ty{Object}$; and if $o:T$ and $T\le T'$, then $o:T'$.
+\item \emph{Functions.} $f(\bar b):T$ for each $T\in\asg(f)$.
+\item \emph{Nouns.} A condition $P(a,\bar b)$ assigns each $T\in\asg(P)$ to $a$.
+\item \emph{Equality.} $b=b'$ and $b\dfe b'$ assign the types of $b$ to $b'$, and those of $b'$ to $b$.
+\item \emph{Sums.} $c\oplus c'$ has the types that $c$ and $c'$ share.
+\item \emph{Distribution.} $[x\mid x\in A;\dots]\Rightarrow D'$ assigns the final types of $x$ in $D'$ to $A$; to each $c_i$, if $A=c_1\oplus\dots\oplus c_n$ or a commanding condition says so; and to $F$, if $A=\col F$.
+\item \emph{Membership.} $x\in A$ assigns the types of $A$ to $x$.
+\item \emph{Families.} $\mathbf f_a$ has the types of $\mathbf f$; $(i\mapsto a)_{a'}^{a''}$ has the types of $a$; $F$ and $\col F$ have the same types.
+\item \emph{Inference.} The rules of T5, applied within one atomic condition.
+\end{enumerate}
+
+\R{P4}{Requirement}{\srcb{6.2}}
+If $o$ is argument $i$ of an occurrence of $h$, then $\req(o)$ is the type that $h$ requires of argument $i$. A requirement on a collection or family is a requirement on its members.
+
+\R{P5}{Fulfilment}{\srcb{6.3.1}}
+$\req(o)=T$ is fulfilled if $o:T'$ for some $T'\le T$, or if $\pi$ gives $o$ a cast from a type that $o$ is assigned to a $T'\le T$.
+
+\R{P6}{Casts in a parse}{\srcb{6.3.4}, \srco}
+A parse contains casts only at occurrences whose requirement no assigned type fulfils. An occurrence $o$ with the cast $c_1,\dots,c_n$ means $c_n(\cdots c_1(o))$.
+
+\R{P7}{Admissibility}{\srcb{6.3.1--6.3.3}}
+$\St\vdash\pi\ \mathrm{ok}$ if
+\begin{enumerate}[label=(\alph*)]
+\item every requirement in $[\![\pi]\!]$ is fulfilled;
+\item $K$, with $[\![\pi]\!]$ at $\bullet$, is proper (M4);
+\item every variable that $\pi$ binds occurs in its scope outside the binding expression, except those that $\cat{Intro}$ or $\cat{Dcl}$ introduces;
+\item no subtree of $\pi$ matches a convention in $\mathcal V$.
+\end{enumerate}
+Each condition judges $\pi$ alone, never by comparison with other parses.
+
+\R{P8}{Convention}{\srcb{4.1.5}}
+A convention is a tree pattern whose leaves are slots with types. A subtree matches if its shape and rules agree with the pattern's, and each leaf is assigned its type.
+
+\R{P9}{Base conventions}{\srcb{4.2.3} (a), \srco}
+The excluded patterns, where \emph{unmarked} means without brackets or a list layout:
+\begin{enumerate}[label=(\alph*)]
+\item an unmarked \eg{or} directly under \eg{and}, at the same category;
+\item an unmarked \eg{if and only if} under \eg{and}, \eg{or} or \eg{if};
+\item an unmarked construction whose first part ends in a clause opened by \eg{if}, \eg{such that}, \eg{that} or \eg{for every}, if that clause could contain the rest: these take the longest scope to their right;
+\item a postposed $\cat Q$ or \eg{if} in the last part of an unmarked \eg{and} or \eg{or}, unless a comma precedes the conjunction: these take the longest scope to their left;
+\item \eg{and}, \eg{or} or a comma whose right part is an unmarked instance of the same rule;
+\item $\cat{Txt}\to\cat S\to\cat{NP}\,\cat{VP}$ whose subject begins with \eg{a}, so that this subject is read by G2.
+\end{enumerate}
+
+\R{P10}{Fewest casts}{\srcb{6.3.4}}
+Among admissible parses, $\pi$ is discarded if another has a proper subset of its casts, compared as pairs of an occurrence in $s$ and a coercion.
+
+\R{P11}{Same reading}{\srcb{6.3.5}, \srco}
+$\pi\approx\pi'$ if $[\![\pi]\!]$ and $[\![\pi']\!]$, with antecedents and casts inserted, are identical up to M7, the order of referents, and the order of conditions in a DRS, provided that the reordering keeps the DRS proper.
+
+\R{P12}{Acceptance}{\srcb{6.3}}
+$\St\vdash s\Downarrow\pi$ if $\pi:\cat{Txt}$ is admissible, survives P10, and $\pi\approx\pi'$ for every $\pi'$ that does so. If there is no such parse, $s$ is ungrammatical; if they are not all the same reading, $s$ is \emph{ambiguous}. Either way it is rejected.
+
+\needspace{9\baselineskip}\section{Discourse}
+
+\R{U1}{Update}{\srcb{3.3.2, 3.5.3}}
+If $\St\vdash s\Downarrow\pi$, then $K'$ is $K$ with $\bullet$ replaced by $[\![\pi]\!]$, merged into the DRS that contains $\bullet$. If $[\![\pi]\!]$ contains $\bullet$, that is the new insertion point; otherwise it is at the end of the same DRS.
+$O'$ is $O$ with the obligations of $[\![\pi]\!]$ in $K'$ (M10).
+
+\R{U2}{Assertion}{\srco}
+A sentence without a central condition, outside a system (S9), adds the obligation $\hyp\triangleright[\![\pi]\!]$, where $\hyp$ is the conditions that command $\bullet$. $\cat{Intro}$ adds none.
+
+\R{U3}{Blocks}{\srcb{2.5.1, 3.5.2}}
+A text is a sequence of blocks, and a block a sequence of sentences. Block structure is given by the source, not by $G$, and no definition can change it.
+
+\R{U4}{Scope}{\srcb{3.5.2, 3.5.3}, \srco}
+When a block ends, $\bullet$ returns to where it was when the block began. So the variables and assumptions of a block are inaccessible after it, and its other effects on $\St$ remain.
+
+\R{U5}{Antecedents}{\srcb{3.3.2, 8.1}, \srco}
+A candidate parse resolves each marked referent $\mk u$ or $\mk u{:}\delta$ in one of two ways:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Binding.} Choose an accessible referent $x$ of the same number, unmarked or already resolved. Replace $\mk u$ by $u$ and add $u=x$. For $\mk u{:}\delta$, each condition of $\delta(x)$ must be among those that command $u=x$.
+\item \emph{Existence.} Only for $\mk u{:}\delta$, and only if no $x$ satisfies (a): replace it by $u$, add $\delta(u)$, and add the obligation $\hyp\triangleright[u\mid\delta(u)]$.
+\end{enumerate}
+If two choices are admissible and are not the same reading, the sentence is ambiguous (P12).
+
+\needspace{9\baselineskip}\section{State changes}\label{changes}
+
+\R{S1}{Definiendum}{\srcb{3.4.2}, \srco}
+$\new C$ matches a \emph{pattern}: a sequence of tokens and variables that contains a token or at least two variables, in which each variable occurs once and is accessible. The source marks it as the definiendum. A pattern may declare a variable to be \emph{bound} in others.
+
+\R{S2}{Effect of a definition}{\srcb{3.4, 6.1, 6.2}}
+Let $s$ be accepted with the reading $\pi$, in which $\new C$ matches the pattern $w$ with the variables $\bar x$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item $H$ gains a symbol $h$: a function if $C=\cat{Term}$, otherwise a predicate. Its arguments are $\bar x$, preceded by the subject if $C$ is not $\cat{Term}$ or $\cat{Fo}$. Its defining DRS is $[\![\pi]\!]$ with the conditions of $K$ that command $\bullet$ within the block.
+\item $G$ gains $C\to w[\text{slots}/\bar x]\ \{M\}$, by S3.
+\item The required type of each argument is the least of the types assigned to it at the central condition. If there is no least one, $s$ is rejected. The first argument of a noun has none.
+\item If $C=\cat N$, $\asg(h)$ is the final types of the subject in the definiens; if $C=\cat{Term}$, the types of $a$ in $h(\bar x)\dfe a$.
+\item Every referent accessible in the block that the definiens uses must be in $\bar x$ or be the subject.
+\item For $f(\bar x)\dfe a$, $O$ gains $\pres(f)$'s demand for one value (M9) as an obligation wherever $f$ is used.
+\end{enumerate}
+If $s$ has several definienda, each gets its own symbol, except that a phrasing given in apposition, \eg{$w$ ($w'$)}, adds a second rule for the same symbol.
+
+\R{S3}{Rules for the defined expression}{\srcb{3.4.2, 4.2.3}, \srco}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+$C$ & \textbf{Slot for $x_i$} & \textbf{Meaning $M$} & \textbf{Added also}\\
+\midrule
+$\cat{Term}$, $\cat{Fo}$ & $\cat{Term}$, $\cat{Fam}$ & $h(\slot{1},\dots,\slot{n})$ & bound variable: slot $\cat{Var}$, and $\lambda\slot{j}.\,\slot{i}$ for $\slot{i}$\\
+$\cat N$, $\cat{AP}$, $\cat{PP}$, $\cat{VP}$ & $\cat{NP}$ & $\lambda x.\,\slot{1}(\lambda y_1.\cdots\slot{n}(\lambda y_n.\,h(x,\bar y)))$ & any slot $i$ as $\cat{NP}_{\mathsf{pl}}$, with $\slot{i}(\lambda y_i.B)$ made $\slot{i}(\lambda Y.(\lambda y_i.B)^*(Y))$\\
+$\cat{AP}_{\mathsf{coll}}$, $\cat{VP}_{\mathsf{pl}}$ & $\cat{NP}$ & $\lambda X.\,\slot{1}(\lambda y_1.\cdots h(X,\bar y))$ & the same\\
+\bottomrule
+\end{tabular}
+\end{center}
+A plural definition (G71), such as \eg{the free variables $\mathrm{FV}(t)$ are the variables that \dots}, defines one symbol $h$, the predicate of the noun. Its further arguments $\bar a$ are the variables of the notation $w$, which stands for the collection of all $x$ with $h(x,\bar a)$ \srco:
+\[\cat{NP}_{\mathsf{pl}}\to w\ \ \{\lambda W.\,[X\mid[x\mid h(x,\bar a)]\Rightarrow[\,\mid x\in X];\ [x\mid x\in X]\Rightarrow[\,\mid h(x,\bar a)]\,]\sqcup W(X)\}.\]
+
+\R{S4}{Definition by clauses}{\srco}
+A definition may consist of clauses $j=1,\dots,m$, each an $\cat S_{\mathsf{def}}$ that opens with its own $\cat{Intro}$. One group of clauses may define several \emph{mutually inductive} predicates, or several \emph{mutually recursive} functions, and the definiens of each may use them all.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Predicates.} If clause $j$ is $\Delta_j\Rightarrow(P(\bar a_j)\dfi D_j)$, the predicates of the group are the least that satisfy every $\Delta_j\sqcup D_j\Rightarrow P(\bar a_j)$. No $P$ of the group may occur in $D_j$ inside $\neg$, $\Leftrightarrow$, or the left side of $\Rightarrow$.
+\item \emph{Functions.} If clause $j$ is $\Delta_j\Rightarrow(f(\bar a_j)\dfe a_j')$, then $\pres(f)(\bar x)$ is that some clause has $\bar x=\bar a_j$ and $\Delta_j$. Obligations: clauses that both apply agree; and each use of $f$ in $a_j'$ is on arguments smaller than $\bar a_j$, in a well-founded order that the source gives.
+\item Within the group, the symbols have the types and rules that S2 and S3 give them from the heads. The type that each argument requires is the least common supertype of its types in the clauses.
+\end{enumerate}
+
+\R{S5}{Structure}{\srcb{5.4.2, 5.4.8}}
+\eg{A $N$ $w$ consists of a $N_0$ $x_0$ together with a $N_1$ $x_1$, \dots, such that $S$.} Adds a fundamental type $T$; a noun with the predicate $N$ and $\asg(N)=\{T\}$; a function for the notation $(x_0,\dots,x_n)$, assigned $T$, that presupposes $S$; its projections; and the coercion of $T$ to its first component's type.
+
+\R{S6}{Inferential type}{\srcb{5.4.4, 5.4.5}}
+\eg{Let $x$ be a $N$. $x$ is a $\new N$ if for every $a_i$ that is a $N_i$ and every $y$ with $P(\bar a,x,y)$, $y$ is a $N'$.} Adds, besides S2, an inferential type $T$ based on $N$'s type, with $\asg=\{T\}$, and the rule: from $x:T$, $a_i:T_i$ and $P(\bar a,x,y)$, infer $y:T'$.
+
+\R{S7}{Inference and coercion statements}{\srcb{5.4.5, 5.4.8}}
+The source declares that a statement has one of these roles, besides what it asserts.
+\begin{enumerate}[label=(\alph*)]
+\item \eg{Let $a_i$ be a $N_i$. If $P(\bar a,x)$, then $x$ is a $N'$}, and \eg{\dots\ then $f(\bar a)$ is a $N'$}, when declared as inference rules, add the corresponding rule of T5, and the obligation that the statement is true.
+\item \eg{A $N$ $x$ can be considered as the $N'$ $a$} adds a coercion $c$ with $c(x)=a$, and the obligation that $a$ is a $N'$.
+\end{enumerate}
+
+\R{S8}{Convention statements}{\srcb{4.1.5}}
+These add a convention to $\mathcal V$. Types are those of the descriptions $\bar N$, which must each name a whole type.
+\begin{enumerate}[label=(\alph*)]
+\item \eg{If $\bar x$ are $\bar N$, then `$w$' means `$w'$'}, where $w'$ is $w$ with brackets and has one parse: excludes every other parse of $w$, with leaves of these types. No obligation.
+\item \eg{If $\bar x$ are $\bar N$, then `$w$' is unambiguous}: excludes all parses of $w$ but one, the leftmost-nested or, for parses by different rules, the newest. Obligation: all of the parses are equal.
+\end{enumerate}
+
+\R{S9}{Primitives and systems}{\srcb{5.4.2, 7.4.1}}
+In a \emph{system} block, a noun may be introduced without a definiens. It is a primitive predicate, and adds a fundamental type $T$ with $\asg=\{T\}$. Functions and predicates may be introduced likewise, with the types of their arguments and values. Assertions in a system are axioms, and add no obligation.
+
+\R{S10}{Union of states}{\srco, \prov{OQ20}}
+Symbols and types are identified by the definition that created them, not by name. $\St_1\cup\St_2$ is the componentwise union, with $K=[\,\mid\bullet]$ in place of both contexts, and is defined if it is well formed (L4). Two definitions that give one expression two meanings are allowed. A sentence that uses the expression is judged by P12.
+
+\needspace{9\baselineskip}\section{Properties}
+
+\textit{Standard}: known for the underlying calculus. \textit{Argued}: follows for the reason given, but no full proof has been written. \textit{Conjectured}: neither.\\[3pt]
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.47\linewidth}L@{}}
+\toprule
+& \textbf{Property} & \textbf{Status}\\
+\midrule
+\rl{X1} & \textbf{Normal forms.} Every meaning has exactly one $\beta$-normal form, up to M7. & Standard\\
+\rl{X2} & \textbf{Composition.} The meaning of a candidate of category $C$ has the category $\kappa(C)$. & Argued: by G0. Checked mechanically for G1--G79\\
+\rl{X3} & \textbf{Order.} Command is a strict partial order. & \srcb{6.1}\\
+\rl{X4} & \textbf{Finitely many candidates} for each $s$ and $\St$. & Argued: by L4 for derivations; antecedents and casts are finite choices\\
+\rl{X5} & \textbf{Finite assignment.} Each occurrence is assigned finitely many types, and they can be computed. & \srcb{6.1}. Argued: by recursion on X3, and T5's condition on parameters; (f) needs a separate case\\
+\rl{X6} & \textbf{Decidability.} $\St\vdash s\Downarrow\pi$ is decidable. & Argued: by X1, X4 and X5\\
+\rl{X7} & \textbf{Filters commute.} The order in which P7 (a)--(d) are applied does not matter. & \srcb{6.3.3}; immediate, since each judges one parse\\
+\rl{X8} & \textbf{Growth.} If $\St\xrightarrow{s}\St'$, each component of $\St$ but $K$ is included in that of $\St'$. & Argued: no rule of \S\ref{changes} removes anything\\
+\rl{X9} & \textbf{Preservation.} If $\St$ is well formed and $\St\xrightarrow{s}\St'$, then $\St'$ is. & Conjectured\\
+\rl{X10} & \textbf{Exclusive types.} No occurrence has two fundamental types. & \srcb{5.4.2, 5.4.5}. Not guaranteed: T5's condition is necessary, not sufficient. To be checked for each occurrence\\
+\rl{X11} & \textbf{Conservativity.} A definition by S2 or S4 whose obligations hold proves nothing new about older symbols. & Conjectured\\
+\rl{X12} & \textbf{Stability fails.} A sentence accepted in $\St$ can be ambiguous in a later $\St'$. So acceptance is always relative to a state. & \srcb{4.1.5}\\
+\bottomrule
+\end{tabularx}
+
+\end{document}
