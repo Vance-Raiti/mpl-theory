@@ -238,12 +238,14 @@ Each choice of $\bar z$ gives a candidate. M4 leaves only the one that introduce
 
 \R{G81}{Families}{\srco}
 $\cat{Fam}\to\cat{Term}_0\ \sigma\ \dots\ \sigma\ \cat{Term}_1\ \{(i\mapsto a)_{a'}^{a''}\}$, for a separator $\sigma$ (a comma, or a token that a definition declares), if replacing $i$ in $a$ by $a'$ and by $a''$ gives $\slot{0}$ and $\slot{1}$, and $a'\ne a''$.
+$\cat{Fam}\to(\cat{Term}_0)_{\cat{Var}_1=\cat{Term}_2\dots\cat{Term}_3}\ \{(\slot{1}\mapsto\slot{0})_{\slot{2}}^{\slot{3}}\}$. E.g.\ \eg{$(c_i)_{i=1\dots n}$}.
 $\cat{Term}\to\mathbf f_{\cat{Term}_0}$ $\{\mathbf f_{\slot{0}}\}$ for a family variable $\mathbf f$.
 If $F=(i\mapsto\mathbf f_i)_{a'}^{a''}$, then $\dom F=[\,\mathbf f\ a''\mid\mathit{number}(a'')\,]$, omitting $a''$ if it is not a variable or is accessible. $\dom F$ is defined for no other family.
 
 \R{G82}{Formulae that introduce a variable}{\srcb{8.2}, \srco}
 $\cat{NV}\to\cat{Fo}_0\ \{\lambda k.\,k(z)(\slot{0})\}$, if the first token of slot 0 is the variable $z$. E.g.\ \eg{for every $j\in\{1,\dots,k\}$}.
 $\cat{NV}\to\cat N_0\ \cat{Fo}_1\ \{\lambda k.\,k(z)(\slot{0}(z)\sqcup\slot{1})\}$, if the first token of slot 1 is the variable $z$. E.g.\ \eg{closed term $p:\bot$}.
+$\cat{Dcl}\to\cat{Fo}_0\ \{\lambda q.\,[\,\mid([\bar z\mid\,]\sqcup\slot{0})\Rightarrow q\,]\}$, for variables $\bar z$ that occur in slot 0, if slot 0 assigns each of them a type other than \textsc{Object}. The source names $\bar z$, as in G85. E.g.\ \eg{for $p\in\mathbb N$}; \eg{for $0<\varepsilon<1$}.
 
 \R{G83}{Joint conditions}{\srco}
 $\cat S\to$ all of the following hold: $\cat S_0\cdots\cat S_n$ $\{\slot{0}\sqcup\cdots\sqcup\slot{n}\}$; $\cat S\to$ one of the following holds: $\cat S_0\cdots\cat S_n$ $\{[\,\mid\slot{0}\lor\cdots\lor\slot{n}]\}$.
@@ -255,6 +257,7 @@ regular unless the definition gives them.
 \R{G85}{Introduction by notation}{\srco}
 An occurrence of a notation, in an atomic condition $\gamma$ of a DRS $D$, may introduce the variables $\bar z$ that fill some of its slots. Then $D$ introduces $\bar z$, and each is assigned the type that its slot requires, as by a condition just before $\gamma$. E.g.\ $A$ in \eg{an assumption $em:\forall A{:}\mathit{Set},\,A+(A\to\bot)$}.
 Each choice of $\bar z$ gives a candidate, as in G80. The source names the variables that it introduces in this way. Any other unbound name in it is an error.
+A term that is a notation may introduce $\bar z$ in the same way after a noun: $\cat{Dcl}\to$ a $\cat N_0\ \cat{Term}_1$ and $\cat{Intro}\to$ in the $\cat N_0\ \cat{Term}_1$, both $\{\lambda q.\,[\,\mid([\bar z\mid\,]\sqcup\slot{0}(\slot{1}))\Rightarrow q\,]\}$. E.g.\ \eg{for a product $\forall x{:}T,\,U$}; \eg{in the product $\forall x{:}T,\,U$}.
 
 \needspace{9\baselineskip}\section{Typed parsing}
 
@@ -373,7 +376,7 @@ A result may have a number, a name $w$, or both. When its block ends, $G$ gains 
 $\new C$ matches a \emph{pattern}: a sequence of tokens and variables that contains a token or at least two variables, in which each variable occurs once and is accessible. The source marks it as the definiendum. A pattern may declare a variable to be \emph{bound} in others.
 \begin{enumerate}[label=(\alph*)]
 \item \emph{Notation.} If the pattern is a formula, of category $\cat{Term}$ or $\cat{Fo}$, the definition gives all of it.
-\item \emph{Words.} Otherwise the pattern is an instance of a \emph{term form}. The definition picks the form and gives only a \emph{name} $\nu$, a sequence of words. The other words, including verbs and prepositions, belong to the form. No definition can add a form.
+\item \emph{Words.} Otherwise the pattern is an instance of a \emph{term form}. The definition picks the form and gives only a \emph{name} $\nu$, a sequence of words. The other words, including prepositions, belong to the form. If the form of a $\cat{VP}$ has no verb of its own, $\nu$ is one verb, given in its singular and plural forms, and is not a form of \eg{to be} or \eg{to have}. No definition can add a form.
 \end{enumerate}
 The term forms, where $\bar x$ is a list or a family:
 \begin{center}\small
@@ -384,10 +387,13 @@ $C$ & \textbf{Form} & \textbf{Example of a name}\\
 $\cat{VP}$ & satisfies the $\nu$ condition \alt satisfies the $\nu$ condition for $\bar x$ & positivity\\
 $\cat{VP}$ & satisfies the $\nu$ constraints & universe\\
 $\cat{VP}$ & occurs $\nu$ in $x$ & strictly positively\\
-$\cat{AP}$ & $\nu$ & consistent\\
+$\cat{VP}$ & $\nu$ \alt $\nu$ $x$ \alt $\nu$ to $x$ \alt $\nu$ in $x$ & holds; declares; converts; occurs\\
+$\cat{VP}$ & has the $\nu$ $x$ \alt has the $\nu$ $x$ in $y$ & type\\
+$\cat{AP}$ & $\nu$ \alt $\nu$ in $x$ & consistent; closed\\
 $\cat N$ & $\nu$ \alt $\nu$ of $\bar x$ \alt $\nu$ on $\bar x$ & predicate; subterm; relation\\
-$\cat N$ & $\nu$ of $x$ in $y$ & positive occurrence\\
+$\cat N$ & $\nu$ of $x$ in $y$ \alt $\nu$ of $x$ at $y$ & positive occurrence; subterm\\
 $\cat{Term}$ & $\nu$ \alt the $\nu$ $w$, for a notation $w$ & falsehood; product\\
+$\cat{Term}$ & the $\nu$ of $x$ \alt the $\nu$ of $x$ at $y$ & result type; element\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -449,7 +455,7 @@ These add a convention to $\mathcal V$. Types are those of the descriptions $\ba
 \end{enumerate}
 
 \R{S9}{Primitives and systems}{\srcb{5.4.2, 7.4.1}}
-In a \emph{system} block, a noun may be introduced without a definiens. It is a primitive predicate, and adds a fundamental type $T$ with $\asg=\{T\}$. Functions and predicates may be introduced likewise, with the types of their arguments and values. Assertions in a system are axioms, and add no obligation.
+In a \emph{system} block, a noun may be introduced without a definiens. It is a primitive predicate, and adds a fundamental type $T$ with $\asg=\{T\}$. Functions and predicates may be introduced likewise, with the types of their arguments and values. The type of a function's values may be a new fundamental type that has no noun. Assertions in a system are axioms, and add no obligation.
 A \emph{model} block belongs to one system. It defines each primitive of the system from other objects, repeats the system's definitions, variables and assumptions with the same readings, and proves its axioms. It changes nothing in $\St$.
 
 \R{S10}{Union of states}{\srco}
